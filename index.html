@@ -677,6 +677,131 @@ function seedPrevio(){
   cfg.seeds.v1=true;return true;
 }
 
+/* ---------- reinicio desde diciembre 2026 con los resúmenes BBVA que vencen el 03/12 (una sola vez, solo Flor) ---------- */
+const RES_DIC26=[
+ {marca:"Mastercard",cuenta:"0252",cierre:"2026-11-19",vence:"2026-12-03",saldo:1361516.29,usd:0,minimo:410529,proxCierre:"2026-12-23",proxVence:"2027-01-04",tc:1579,tna:80.21,
+  banco:[1062657.07,505925.55,0,0,0,0],
+  rows:[
+   ["2026-08-10","FINANC DE SALDO 4-06 (TNA 68,00)",132547.32,0,"consumos","Letizia Ca Cipriani",4,6,68],
+   ["2026-10-05","FINANC DE SALDO 2-03 (TNA 62,00)",199829.30,0,"consumos","Letizia Ca Cipriani",2,3,62],
+   ["2026-11-16","GREENPEACE F.GREENP34485382 11/2",15806,0,"consumos","Letizia Ca Cipriani"],
+   ["2026-05-27","MERPAGO*ELECTRONICAFL C.06/06",5780,0,"consumos","Florencia Danna",6,6],
+   ["2026-07-14","MERPAGO*CIPRIANILETIZ C.05/06",82469.67,0,"consumos","Florencia Danna",5,6],
+   ["2026-09-07","MERPAGO*GIORGIANIMARTH C.03/03",42685.44,0,"consumos","Florencia Danna",3,3],
+   ["2026-09-10","FARMACIA HANONO C.03/03",33065.36,0,"consumos","Florencia Danna",3,3],
+   ["2026-09-11","MERPAGO*ESTDEMIRADAS C.03/03",22666.66,0,"consumos","Florencia Danna",3,3],
+   ["2026-10-26","DEB. AUTO. SO CLUB ATL26193470 11/2",42400,0,"consumos","Florencia Danna"],
+   ["2026-10-27","DLO*DIDI",2800,0,"consumos","Florencia Danna"],
+   ["2026-10-28","MERPAGO*MOVAR C.01/02",25685,0,"consumos","Florencia Danna",1,2],
+   ["2026-10-29","MERPAGO*GIORGIANIMART C.01/03",85370.90,0,"consumos","Florencia Danna",1,3],
+   ["2026-10-29","MERPAGO*AGUSTINEZEQUIE C.01/03",32995.86,0,"consumos","Florencia Danna",1,3],
+   ["2026-10-31","MERPAGO*VERONICAGRACI",58844.50,0,"consumos","Florencia Danna"],
+   ["2026-10-31","DLO*DiDi",5800,0,"consumos","Florencia Danna"],
+   ["2026-11-02","MERPAGO*LETIZIACAROLI C.01/03",255011.52,0,"consumos","Florencia Danna",1,3],
+   ["2026-11-05","MERPAGO*SIMONSROBERTO C.01/02",248747.55,0,"consumos","Florencia Danna",1,2],
+   ["2026-11-10","MERPAGO*SMARTFITSAU",55990,0,"consumos","Florencia Danna"],
+   ["2026-11-10","DLO*DiDi",3500,0,"consumos","Florencia Danna"],
+   ["2026-10-22","DB IVA $ FI071100",4190.19,0,"cargos",""],
+   ["2026-10-22","DB IVA $ FI378124",3970.86,0,"cargos",""],
+   ["2026-11-19","IMPUESTO DE SELLOS $",1360.16,0,"cargos",""]]},
+ {marca:"Visa",cuenta:"4435",cierre:"2026-11-19",vence:"2026-12-03",saldo:1246574.39,usd:40.67,minimo:710400,proxCierre:"2026-12-23",proxVence:"2027-01-04",tc:1579,tna:80.21,
+  banco:[781721.99,722305,544708.59,425765.60,0,0],
+  rows:[
+   ["2026-08-10","FINANC DE SALDO 4-06 (TNA 68,00)",141558.75,0,"consumos","Letizia C Cipriani",4,6,68],
+   ["2026-10-05","FINANC DE SALDO 2-06 (TNA 62,00)",425765.60,0,"consumos","Letizia C Cipriani",2,6,62],
+   ["2026-11-13","BBVA SEGUROS ARG 000640814",28357.55,0,"consumos","Letizia C Cipriani"],
+   ["2026-08-24","MERPAGO*JULIANGUERRERO C.03/03",32291.54,0,"consumos","Florencia D Anna",3,3],
+   ["2026-10-07","MERPAGO*FLAVIACRISTINAARG C.02/03",86651.45,0,"consumos","Florencia D Anna",2,3],
+   ["2026-10-23","GOOGLE *ChatGPT",0,5.99,"consumos","Florencia D Anna"],
+   ["2026-10-24","GOOGLE *Google One",0,2.99,"consumos","Florencia D Anna"],
+   ["2026-10-26","EMPRESA PROVINCIAL ENERGI",28824.91,0,"consumos","Florencia D Anna"],
+   ["2026-10-26","EMPRESA PROVINCIAL ENERGI",7383.79,0,"consumos","Florencia D Anna"],
+   ["2026-10-27","UBR PENDINGUB",3790,0,"consumos","Florencia D Anna"],
+   ["2026-10-28","MERPAGO*PUMAENERGY",11800,0,"consumos","Florencia D Anna"],
+   ["2026-10-28","MERPAGO*CHOCOLIVERY",5200,0,"consumos","Florencia D Anna"],
+   ["2026-10-28","MERPAGO*ADRIANANORADIBENE",21835.59,0,"consumos","Florencia D Anna"],
+   ["2026-10-28","MERPAGO*ROBERTOMARCELOSCA",16583.45,0,"consumos","Florencia D Anna"],
+   ["2026-10-28","UBER TRIP",4087,0,"consumos","Florencia D Anna"],
+   ["2026-10-28","MERPAGO*MARIASILVIAGRE",18954.09,0,"consumos","Florencia D Anna"],
+   ["2026-10-29","UBR PENDINGUB",4590,0,"consumos","Florencia D Anna"],
+   ["2026-10-29","PAYU*AR*UBER",4533,0,"consumos","Florencia D Anna"],
+   ["2026-10-29","EBN*UBR PENDINGUB",4290,0,"consumos","Florencia D Anna"],
+   ["2026-10-30","MERPAGO*LAGALLEGA",26232.31,0,"consumos","Florencia D Anna"],
+   ["2026-10-31","UBR PENDINGUB",3690,0,"consumos","Florencia D Anna"],
+   ["2026-11-02","Spotify",0,4.99,"consumos","Florencia D Anna"],
+   ["2026-11-03","MERPAGO*FLAVIACRISTIN",10000,0,"consumos","Florencia D Anna"],
+   ["2026-11-04","ASOCIACIONCIVILELAMANECER",5000,0,"consumos","Florencia D Anna"],
+   ["2026-11-06","OPENPAY*LAIMA VETERINARIA C.01/03",27237.68,0,"consumos","Florencia D Anna",1,3],
+   ["2026-11-08","MERPAGO*LAGALLEGA C.01/02",59417,0,"consumos","Florencia D Anna",1,2],
+   ["2026-11-09","MERPAGO*ERIRETAMOZOERIRET",29828.40,0,"consumos","Florencia D Anna"],
+   ["2026-11-10","MERPAGO*LITORALGASOV",23603.38,0,"consumos","Florencia D Anna"],
+   ["2026-11-11","MERPAGO*JUSTARGENTINA C.01/03",8800,0,"consumos","Florencia D Anna",1,3],
+   ["2026-11-11","EMPRESA PROVINCIAL ENERGI",16843.47,0,"consumos","Florencia D Anna"],
+   ["2026-11-13","BBVA SEGUROS ARG 004200425",21481.70,0,"consumos","Florencia D Anna"],
+   ["2026-11-13","UBR PENDINGUB",2490,0,"consumos","Florencia D Anna"],
+   ["2026-11-16","ANTHROPIC* CLAUDE",0,20,"consumos","Florencia D Anna"],
+   ["2026-11-18","GOOGLE *YouTube Premium",0,6.70,"consumos","Florencia D Anna"],
+   ["2026-10-22","COMISION CUENTA FULL",45454.55,0,"cargos",""],
+   ["2026-10-22","DB IVA $ FI071018",4475.07,0,"cargos",""],
+   ["2026-10-22","DB IVA $ FI378104",19674.04,0,"cargos",""],
+   ["2026-11-19","IMPUESTO DE SELLOS $",1177.49,0,"cargos",""],
+   ["2026-11-19","SELLADO PROVINCIAL $",135,0,"cargos",""],
+   ["2026-11-19","INTERESES FINANCIACION $",3441.45,0,"cargos",""],
+   ["2026-11-19","DB IVA $ 21%",10268.16,0,"cargos",""],
+   ["2026-11-19","IMPUESTO DE SELLOS P $",62.38,0,"cargos",""],
+   ["2026-11-19","IIBB PERCEP-SANT 3,00%",653.58,0,"cargos",""],
+   ["2026-11-19","IIBB PERCEP-SANT 3,00%",313.45,0,"cargos",""],
+   ["2026-11-19","IVA RG 4240 21%",4575.10,0,"cargos",""],
+   ["2026-11-19","IVA RG 4240 21%",2194.21,0,"cargos",""],
+   ["2026-11-19","DB.RG 5617 30%",19027.45,0,"cargos",""]]}
+];
+// Arma, para un resumen ya leído, lo mismo que haría "Subir resumen": total a pagar, cuotas que vienen e historial
+function itemsDeResumen(p,cid){
+  const medio="card:"+cid,V=mk(p.vence),N=mk(p.proxVence),items=[],hist=[],det=Array(6).fill(0);
+  const usdPesos=p.usd*p.tc;
+  items.push({id:uid_(),tipo:"resumen",nombre:"Resumen "+p.marca+" · vence "+dmy(p.vence),monto:Math.round((p.saldo+usdPesos)*100)/100,n:1,desde:V,medio,cat:"Tarjeta",src:"import"});
+  p.rows.forEach(([fecha,desc,pesos,usd,section,holder,cur,tot,tna])=>{
+    cur=cur||0;tot=tot||0;const planV=!!tna;
+    if(tot>cur){const n=tot-cur;for(let k=0;k<n&&k<6;k++)det[k]+=pesos;
+      items.push(Object.assign({id:uid_(),tipo:"cuotas",nombre:planV?"Financiación de saldo del "+dmy(fecha):cleanDesc(desc),monto:pesos,n,desde:N,medio,cat:"Tarjeta",src:"import"},tna?{tna}:{}))}
+    if(planV||cur>1)return;
+    const monto=Math.round((pesos||usd*p.tc)*(cur===1&&tot>1?tot:1)*100)/100;if(!(monto>0))return;
+    hist.push({fecha,monto,cat:section==="cargos"?"Cargos del banco":(guessCat(desc)||"Otros"),medio,cuotas:1,nota:cleanDesc(desc)+(holder&&!/florencia/i.test(holder)?" · "+holder:""),info:true,importKey:hashStr(cid+fecha+desc+monto),creado:Date.now()})});
+  p.banco.forEach((v,k)=>{const diff=Math.round((v-det[k])*100)/100;if(Math.abs(diff)>1&&v>0)
+    items.push({id:uid_(),tipo:"cuotas",nombre:"Diferencia con lo que informa el banco",monto:diff,n:1,desde:addM(N,k),medio,cat:"Tarjeta",src:"import"})});
+  return {items,hist};
+}
+function bajarRespaldo(nombre,data){try{const b=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){console.error("[presupuesto] respaldo",e)}}
+async function reinicioDic26(){
+  cfg.seeds=cfg.seeds||{};if(cfg.seeds.dic26||reinicioDic26.run)return;
+  if(!store||normEmail(store.email)!=="florenciadanna11@gmail.com")return;
+  reinicioDic26.run=true;const DESDE="2026-12",CORTE="2026-12-01";
+  const todos=store.getMovs?await store.getMovs():movs.slice();
+  bajarRespaldo("presupuesto-respaldo-hasta-nov-2026.json",{fecha:new Date().toISOString(),cfg:clone(cfg),movs:todos});
+  // tarjetas: se conservan, con los datos del último resumen
+  const ids=RES_DIC26.map(p=>{let c=cfg.tarjetas.find(t=>(t.digitos||[]).includes(p.cuenta))||cfg.tarjetas.find(t=>norm(t.marca+" "+t.nombre).includes(norm(p.marca).slice(0,4)));
+    if(!c){c={id:uid_(),nombre:p.marca+" BBVA",marca:p.marca,cierre:23,vence:4,digitos:[]};cfg.tarjetas.push(c)}
+    c.digitos=c.digitos||[];if(!c.digitos.includes(p.cuenta))c.digitos.push(p.cuenta);c.marca=c.marca||p.marca;
+    c.ultimo={cierre:p.cierre,vence:p.vence,mesPago:mk(p.vence),saldo:Math.round((p.saldo+p.usd*p.tc)*100)/100,usd:p.usd,minimo:p.minimo,proxCierre:p.proxCierre,proxVence:p.proxVence,tna:p.tna,bancoCuotas:p.banco.map((v,i)=>({m:addM(mk(p.proxVence),i),v}))};
+    c.cierre=+p.proxCierre.slice(8,10);c.vence=+p.proxVence.slice(8,10);return c.id});
+  // quitar todo lo de tarjetas que venía de resúmenes anteriores (cuotas y totales); los débitos automáticos fijos se quedan
+  cfg.items=cfg.items.filter(it=>!(cardOf(it.medio)&&(it.tipo==="cuotas"||it.tipo==="resumen")));
+  // quitar meses viejos: pagos marcados, arrastres y sueldos especiales hasta noviembre
+  const viejo=k=>/^\d{4}-\d{2}/.test(k)&&k.slice(0,7)<DESDE;
+  ["pagados","arrastre","sueldoMes"].forEach(f=>{if(cfg[f])Object.keys(cfg[f]).forEach(k=>{if(viejo(k))delete cfg[f][k]})});
+  if(cfg.aguinaldo&&cfg.aguinaldo.mes)Object.keys(cfg.aguinaldo.mes).forEach(k=>{if(viejo(k))delete cfg.aguinaldo.mes[k]});
+  cfg.inicio=DESDE;
+  // cargar los resúmenes de diciembre
+  const nuevos=[];RES_DIC26.forEach((p,i)=>{const r=itemsDeResumen(p,ids[i]);cfg.items.push(...r.items);nuevos.push(...r.hist)});
+  // gastos: se borra todo lo anterior a diciembre, salvo compras con tarjeta hechas después del cierre (van al resumen de enero)
+  const cierreDe=m=>{const c=cardOf(m);return c&&c.ultimo?c.ultimo.cierre:null};
+  const borrar=todos.filter(g=>g.fecha<CORTE&&!(!g.info&&cierreDe(g.medio)&&g.fecha>cierreDe(g.medio))).map(g=>g.id).filter(Boolean);
+  cfg.seeds.dic26=true;calcMemo={};
+  try{await store.saveCfg(fsSafe(clone(cfg)));if(borrar.length)await store.delMany(borrar);await store.saveMany(nuevos);setStatus(store.label);
+    render();toast(`Arrancamos desde diciembre: cargué los resúmenes Visa y Mastercard que vencen el 03/12 y borré ${borrar.length} gasto${borrar.length===1?"":"s"} viejo${borrar.length===1?"":"s"}. Se bajó una copia de respaldo.`)}
+  catch(e){cfg.seeds.dic26=false;reinicioDic26.run=false;setStatus("No se pudo actualizar: "+errTxt(e));toast("No se pudo cargar diciembre: "+errTxt(e));console.error("[presupuesto] dic26",e)}
+}
+
 
 /* ---------- render: ingresos ---------- */
 function renderIngresos(){
@@ -1422,9 +1547,10 @@ function localStore(){
     saveGasto:async g=>{const o=fsSafe(cleanGasto(g));fsCheck(o,"gasto");ruleMov(o);let id=g.id;if(!id){id="g"+uid_();movs.push(Object.assign({id},o))}else{const i=movs.findIndex(x=>x.id===id);if(i>=0)movs[i]=Object.assign({id},o);else movs.push(Object.assign({id},o))}w();render();return id},
     saveMany:async arr=>{arr.forEach(g=>{const o=fsSafe(cleanGasto(g));fsCheck(o,"gasto");ruleMov(o)});arr.forEach(g=>{const o=fsSafe(cleanGasto(g));if(g.id){const i=movs.findIndex(x=>x.id===g.id);if(i>=0)movs[i]=Object.assign({id:g.id},o)}else movs.push(Object.assign({id:"g"+uid_()},o))});w();render()},
     delGasto:async id=>{movs=movs.filter(g=>g.id!==id);w();render()},
+    getMovs:async()=>movs.slice(),delMany:async ids=>{const S=new Set(ids);movs=movs.filter(g=>!S.has(g.id));w();render()},
     wipeOld:async()=>{},wipeAll:async()=>{cfg=emptyCfg();movs=[];w();startFlow()}};
 }
-function showMain(){paintAvatar();if(cfg.onboarded&&seedPrevio()){saveCfg(true);setTimeout(()=>toast("Cargué tus gastos fijos y deudas. Revisalos en Fijos y Deudas."),400)}$("#loginView").hidden=true;$("#lockView").hidden=true;$("#onbView").hidden=true;$("#appView").hidden=false;ready=true;go(view)}
+function showMain(){paintAvatar();if(cfg.onboarded&&seedPrevio()){saveCfg(true);setTimeout(()=>toast("Cargué tus gastos fijos y deudas. Revisalos en Fijos y Deudas."),400)}$("#loginView").hidden=true;$("#lockView").hidden=true;$("#onbView").hidden=true;$("#appView").hidden=false;ready=true;go(view);if(cfg.onboarded)reinicioDic26()}
 function startFlow(){
   ready=false;
   if(cfg.pin&&!startFlow.unlocked){startFlow.unlocked=true;showLock();return}
@@ -1457,6 +1583,8 @@ function init(){
       saveGasto:async g=>{const o=fsSafe(cleanGasto(g));if(g.id){await mCol.doc(g.id).set(o);return g.id}const ref=mCol.doc();await ref.set(o);return ref.id},
       saveMany:async arr=>{for(let i=0;i<arr.length;i+=400){const b=fdb.batch();arr.slice(i,i+400).forEach(g=>{const ref=g.id?mCol.doc(g.id):mCol.doc();b.set(ref,fsSafe(cleanGasto(g)))});await b.commit()}},
       delGasto:async id=>{await mCol.doc(id).delete()},
+      getMovs:async()=>{const q=await mCol.get();return q.docs.map(d=>Object.assign({id:d.id},d.data()))},
+      delMany:async ids=>{for(let i=0;i<ids.length;i+=400){const b=fdb.batch();ids.slice(i,i+400).forEach(id=>b.delete(mCol.doc(id)));await b.commit()}},
       wipeOld:async()=>{await oldCfg.delete().catch(()=>{});await delCol(oldG);store.hasOld=false},
       wipeAll:async()=>{await delCol(mCol);await cfgRef.delete();await oldCfg.delete().catch(()=>{});await delCol(oldG);cfg=emptyCfg();movs=[];startFlow.unlocked=true;startFlow()}};
     let first=true;
