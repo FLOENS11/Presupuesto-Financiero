@@ -883,6 +883,7 @@ function renderTarjetas(){const k=mes;
   let h=`<div class="card"><h2>Tus tarjetas</h2><div class="hint">Tocá una tarjeta para abrirla: ves cuánto es del titular, cuánto de cada adicional, las cuotas que quedan y las compras. Para actualizarla, subí el resumen (PDF) o los Excel del banco.</div>
   <div class="btnrow"><button class="btn" type="button" data-go-import>Subir resumen</button><button class="btn sec" type="button" id="addCard">+ Agregar tarjeta</button></div></div>`;
   if(!cfg.tarjetas.length)h+=`<div class="card"><div class="empty">Todavía no hay tarjetas. Subí un resumen y se crean solas, o agregalas a mano.</div></div>`;
+  if(cfg.items.some(it=>(it.medio||"").startsWith("card:")&&(it.src==="import"||it.tipo==="cuotas"||it.tipo==="resumen"))||movs.some(g=>(g.medio||"").startsWith("card:")))h+=`<div class="card"><h2>¿Querés cargar todo de nuevo?</h2><div class="hint">Borra los resúmenes, cuotas y compras con tarjeta que cargaste. Quedan tus tarjetas (con titular y adicional), fijos, deudas, sueldo y ahorros. Antes te baja una copia.</div><div class="btnrow"><button class="btn danger" type="button" id="resetTar">Borrar lo cargado de las tarjetas</button></div></div>`;
   let famPrev=null;
   cfg.tarjetas.slice().sort((a,b)=>FAM_ORDER.indexOf(familia(a))-FAM_ORDER.indexOf(familia(b))).forEach(c=>{
     const fam=familia(c);if(fam!==famPrev){h+=`<div class="famh">${esc(FAM_LABEL[fam])}</div>`;famPrev=fam}
@@ -1388,6 +1389,7 @@ document.addEventListener("click",async e=>{
     saveCfg();render();toast(on?"No va en "+mName(key.slice(0,7))+" (ni los meses siguientes)":"Vuelve a sumarse","Deshacer",()=>{if(prevC===undefined)delete cfg.confirm[key];else cfg.confirm[key]=prevC;if(prevP)cfg.pagados[key]=prevP;saveCfg();render()});return}
   const cv=t.closest("[data-card-view]");if(cv){e.preventDefault();openCardView(cv.dataset.cardView,cv.dataset.k||mk(todayISO()));return}
   const cvm=t.closest("[data-cv-mes]");if(cvm&&dctx&&dctx.type==="cardview"){dctx.k=cvm.dataset.cvMes;form.innerHTML=cardViewHTML(dctx.cid,dctx.k);return}
+  if(t.id==="resetTar"){if(t.dataset.armed){resetTarjetas()}else{t.dataset.armed="1";t.textContent="Tocá de nuevo para borrar";setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent="Borrar lo cargado de las tarjetas"}},5000)}return}
   if(t.id==="startFrom"){if(t.dataset.armed){empezarDesde(t.dataset.k)}else{t.dataset.armed="1";t.textContent="Tocá de nuevo para confirmar";setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent="Empezar desde "+mName(t.dataset.k)}},5000)}return}
   const cn=t.closest("[data-conf-no]");if(cn){e.preventDefault();e.stopPropagation();const key=cn.dataset.confNo;cfg.confirm=cfg.confirm||{};const prevP=cfg.pagados[key];cfg.confirm[key]=false;delete cfg.pagados[key];saveCfg();render();toast("No se suma en "+mName(key.slice(0,7)),"Deshacer",()=>{delete cfg.confirm[key];if(prevP)cfg.pagados[key]=prevP;saveCfg();render()});return}
   const cu=t.closest("[data-conf-undo]");if(cu){e.preventDefault();e.stopPropagation();cfg.confirm=cfg.confirm||{};cfg.confirm[cu.dataset.confUndo]=true;saveCfg();render();toast("Vuelve a sumarse");return}
@@ -1516,6 +1518,18 @@ document.addEventListener("dragover",e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener("dragleave",e=>{const d=e.target.closest&&e.target.closest("#drop");if(d)d.classList.remove("over")});
 document.addEventListener("drop",e=>{const d=e.target.closest&&e.target.closest("#drop");if(d){e.preventDefault();d.classList.remove("over");handleFiles([...e.dataTransfer.files])}});
 
+/* ---------- borrar lo cargado de las tarjetas para volver a subir los resúmenes ---------- */
+async function resetTarjetas(){
+  try{const b=new Blob([JSON.stringify({fecha:new Date().toISOString(),cfg,movs},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="copia-presupuesto-"+todayISO()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}catch(e){}
+  const ids=movs.filter(g=>(g.medio||"").startsWith("card:")).map(g=>g.id).filter(Boolean);
+  const antes=cfg.items.length;
+  cfg.items=cfg.items.filter(it=>!(it.src==="import"||(it.tipo==="resumen"&&(it.medio||"").startsWith("card:"))||(it.tipo==="cuotas"&&(it.medio||"").startsWith("card:"))));
+  cfg.tarjetas.forEach(c=>{delete c.ultimo});
+  Object.keys(cfg.pagados||{}).forEach(k=>{if(k.includes("|card:"))delete cfg.pagados[k]});
+  Object.keys(cfg.confirm||{}).forEach(k=>{if(k.includes("|card:"))delete cfg.confirm[k]});
+  toast("Borrando lo de las tarjetas…");
+  try{if(store.delMany)await store.delMany(ids);else for(const id of ids)await store.delGasto(id);saveCfg(true);render();toast(`Listo: borré ${antes-cfg.items.length} cuotas y resúmenes y ${ids.length} compras con tarjeta. Tus tarjetas, fijos, deudas, sueldo y ahorros siguen. Ya podés subir los resúmenes.`)}
+  catch(e){saveCfg(true);render();toast("No se pudo borrar todo: "+errTxt(e))}}
 /* ---------- empezar desde un mes (borra lo anterior) ---------- */
 async function empezarDesde(K){
   const desde=K+"-01";
