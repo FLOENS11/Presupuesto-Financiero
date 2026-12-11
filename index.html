@@ -876,12 +876,12 @@ function cardViewHTML(cid,k){const c=cardById(cid);if(!c)return "";const r=calc(
     qs.forEach(w=>{if(qs.length>1)h+=`<div class="qh"><span>${esc(quienLabel(c,w))}</span></div>`;h+=`<div class="rows">`+cuotas.filter(it=>(it.quien||"")===w).map(it=>{const fin=addM(it.desde,(it.n||1)-1),rest=Math.min(it.n||1,diffM(it.desde>hoy?it.desde:hoy,fin)+1);return `<div class="r click" data-edit-item="${esc(it.id)}"><span class="dot" style="--c:var(--c-cuo)"></span><div class="t"><div>${esc(it.nombre)}</div><div class="s">${rest} cuota${rest===1?"":"s"} de ${fmt(it.monto)} · termina en ${mShort(fin)} ${fin.slice(0,4)}</div></div><span class="num">${money(it.monto*rest)}</span></div>`}).join("")+`</div>`})}
   const fijos=cfg.items.filter(it=>it.tipo==="fijo"&&it.medio==="card:"+c.id);
   if(fijos.length)h+=`<div class="ph"><span>Débitos automáticos</span></div><div class="rows">`+fijos.map(it=>`<div class="r click" data-edit-item="${esc(it.id)}"><span class="dot" style="--c:var(--c-fijos)"></span><div class="t"><div>${esc(it.nombre)}</div><div class="s">todos los meses</div></div><span class="num">${money(it.monto)}</span></div>`).join("")+`</div>`;
-  h+=`<div class="btnrow" style="justify-content:space-between;margin-top:16px"><div style="display:flex;gap:8px"><button type="button" class="btn sec" data-go-import>Subir resumen</button><button type="button" class="btn sec" data-edit-card="${esc(c.id)}">Editar tarjeta</button></div><button type="button" class="btn" data-close>Listo</button></div>`;
+  h+=`<div class="btnrow" style="justify-content:space-between;margin-top:16px"><div style="display:flex;gap:8px"><button type="button" class="btn sec" data-go-import="resumen">Subir resumen</button><button type="button" class="btn sec" data-go-import="movs">Últimos movimientos</button><button type="button" class="btn sec" data-edit-card="${esc(c.id)}">Editar tarjeta</button></div><button type="button" class="btn" data-close>Listo</button></div>`;
   return h}
 function openCardView(cid,k){openDlg(cardViewHTML(cid,k),{type:"cardview",cid,k})}
 function renderTarjetas(){const k=mes;
-  let h=`<div class="card"><h2>Tus tarjetas</h2><div class="hint">Tocá una tarjeta para abrirla: ves cuánto es del titular, cuánto de cada adicional, las cuotas que quedan y las compras. Para actualizarla, subí el resumen (PDF) o los Excel del banco.</div>
-  <div class="btnrow"><button class="btn" type="button" data-go-import>Subir resumen</button><button class="btn sec" type="button" id="addCard">+ Agregar tarjeta</button></div></div>`;
+  let h=`<div class="card"><h2>Tus tarjetas</h2><div class="hint">Tocá una tarjeta para abrirla: ves cuánto es del titular, cuánto de cada adicional, las cuotas que quedan y las compras. <br><b>Subir resumen:</b> cuando sale el resumen (PDF o cuotas pendientes). <b>Subir últimos movimientos:</b> las compras nuevas que entran en el próximo resumen.</div>
+  <div class="btnrow"><button class="btn" type="button" data-go-import="resumen">Subir resumen</button><button class="btn" type="button" data-go-import="movs">Subir últimos movimientos</button><button class="btn sec" type="button" id="addCard">+ Agregar tarjeta</button></div></div>`;
   if(!cfg.tarjetas.length)h+=`<div class="card"><div class="empty">Todavía no hay tarjetas. Subí un resumen y se crean solas, o agregalas a mano.</div></div>`;
   if(cfg.items.some(it=>(it.medio||"").startsWith("card:")&&(it.src==="import"||it.tipo==="cuotas"||it.tipo==="resumen"))||movs.some(g=>(g.medio||"").startsWith("card:")))h+=`<div class="card"><h2>¿Querés cargar todo de nuevo?</h2><div class="hint">Borra los resúmenes, cuotas y compras con tarjeta que cargaste. Quedan tus tarjetas (con titular y adicional), fijos, deudas, sueldo y ahorros. Antes te baja una copia.</div><div class="btnrow"><button class="btn danger" type="button" id="resetTar">Borrar lo cargado de las tarjetas</button></div></div>`;
   let famPrev=null;
@@ -1137,9 +1137,10 @@ async function finishOnb(thenImport){
 
 /* ---------- importación de resúmenes ---------- */
 let imp=null;
-function openImport(){
-  imp={files:[],parsed:[],busy:false};
-  openDlg(`<h3>Subir resúmenes</h3><div class="hint">PDF del resumen de la tarjeta (recomendado) o Excel de "Cuotas pendientes" / "Últimos movimientos". Podés subir varios a la vez. Los archivos no se guardan: se leen en tu celular o compu y solo se guardan los datos.</div>
+function openImport(mode){
+  mode=mode==="movs"?"movs":"resumen";
+  imp={files:[],parsed:[],busy:false,mode};
+  openDlg((mode==="movs"?`<h3>Subir últimos movimientos</h3><div class="hint">El Excel de <b>"Últimos movimientos"</b> de cada tarjeta: las compras que hiciste después del último resumen y que vas a pagar el mes que viene. No cambia tu resumen ni tus cuotas. Antes de cargar compara con lo que ya anotaste a mano y con lo que ya vino en el resumen, para no duplicar.</div>`:`<h3>Subir resumen</h3><div class="hint">El <b>PDF del resumen</b> de la tarjeta cuando sale (o el Excel de <b>"Cuotas pendientes"</b>). Carga el total a pagar y las cuotas que vienen, y reemplaza lo que había de esa tarjeta desde ese mes. Los archivos no se guardan: solo se guardan los datos.</div>`)+`
   <div class="drop" id="drop" tabindex="0" role="button">Tocá para elegir archivos<br><span class="hint">o arrastralos acá</span></div><div id="impBody"></div>`,{type:"imp"});
 }
 async function handleFiles(files){
@@ -1150,6 +1151,8 @@ async function handleFiles(files){
       else if(/\.(xls|xlsx|csv)$/.test(name))results.push(...await parseSheetFile(f));
       else results.push({kind:"error",name:f.name,msg:"Formato no soportado"});
     }catch(e){results.push({kind:"error",name:f.name,msg:e&&e.message||"No se pudo leer"})}}
+  results.forEach(p=>{if(imp.mode==="movs"&&(p.kind==="pdf"||p.kind==="pend")){p.kind="error";p.msg="Esto es un resumen o cuotas pendientes: subilo con el botón \"Subir resumen\"."}
+    else if(imp.mode==="resumen"&&p.kind==="movs"){p.kind="error";p.msg="Esto son últimos movimientos: subilo con el botón \"Subir últimos movimientos\" (así no te pisa las cuotas del resumen)."}});
   imp.parsed=imp.parsed.concat(results);imp.busy=false;buildImportPreview();
 }
 // --- PDF ---
@@ -1301,20 +1304,26 @@ function buildImportPreview(){
           sub:`${r.pend} cuota${r.pend>1?"s":""} de ${fmt(monto)} · desde ${mShort(first)}${r.digits?" · tarjeta ···"+r.digits:""}${sub}`,grp:"Cuotas que vienen",pk,key:hashStr(cid+r.fecha+r.desc+r.plan)})})}
     if(p.kind==="movs"){const cid=resol("f:"+ok.indexOf(p));const c=cardById(cid);const first=imp.first[cid]||(c?pagoDeCompra(todayISO(),c):addM(mk(todayISO()),1));const tc=+imp.tc||(c&&c.ultimo&&c.ultimo.tc)||0;
       const hasPend=ok.some(q=>q.kind==="pend"&&q.rows.some(r=>resol("d:"+r.digits)===cid));
-      p.rows.forEach(r=>{if(r.tot){if(hasPend)return;const n=r.tot-r.cur+1;rows.push({sel:true,card:cid,kind:"cuotas",nombre:r.planV?"Plan V "+dmy(r.fecha):cleanDesc(r.desc),monto:r.monto,n,desde:first,tna:r.tna||0,sub:`${n} cuota${n>1?"s":""} de ${fmt(r.monto)} · desde ${mShort(first)}`,grp:"Cuotas que vienen",key:hashStr(cid+r.fecha+r.desc)});return}
+      const tk=d=>norm(d).replace(/^(merpago|mercadopago|ebn|dlo|dlocal|openpay|pedidosya)\W*/,"").replace(/[^a-z0-9]/g,"").slice(0,8);
+      p.rows.forEach(r=>{if(r.tot){if(hasPend)return;const n=r.tot-r.cur+1;const nombre=r.planV?"Plan V "+dmy(r.fecha):cleanDesc(r.desc);
+        const ya=cfg.items.find(it=>it.tipo==="cuotas"&&it.medio==="card:"+cid&&(Math.abs(it.monto-r.monto)<1||(tk(it.nombre)&&tk(it.nombre)===tk(r.desc))));
+        rows.push({sel:!ya&&r.cur<=1,card:cid,kind:"cuotas",fromMovs:true,nombre,monto:r.monto,n,desde:first,tna:r.tna||0,sub:`${ya?"ya está en tus cuotas ("+ya.nombre+")":r.cur>1?"cuota "+r.cur+" de "+r.tot+": ya viene en el resumen":n+" cuota"+(n>1?"s":"")+" de "+fmt(r.monto)+" · desde "+mShort(first)}`,grp:"Compras en cuotas",key:hashStr(cid+r.fecha+r.desc)});return}
         const monto=r.usd?Math.round(r.usd*tc*100)/100:r.monto;const pagoEn=c&&!imp.first[cid]?pagoDeCompra(r.fecha,c):first;
         const fm=fijoMatch(r.desc,monto,cid);const key=hashStr(cid+r.fecha+r.desc+(r.usd?"usd"+r.usd:r.monto)+(r.occ?"#"+r.occ:""));
-        const cub=c&&c.ultimo&&c.ultimo.cierre&&r.fecha<=c.ultimo.cierre;
-        const dup=movs.some(g=>g.importKey===key)||(!r.occ&&movs.some(g=>!g.importKey&&!g.info&&g.fecha===r.fecha&&Math.abs(g.monto-monto)<1));
+        const cub=!!(c&&c.ultimo&&((c.ultimo.cierre&&r.fecha<=c.ultimo.cierre)||(c.ultimo.mesPago&&pagoEn<=c.ultimo.mesPago)));
+        const near=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5)<=3;
+        const aMano=!r.occ&&movs.find(g=>!g.importKey&&!g.info&&Math.abs(g.monto-monto)<1&&near(g.fecha,r.fecha));
+        const enRes=movs.find(g=>g.info&&g.medio==="card:"+cid&&g.fecha===r.fecha&&Math.abs(g.monto-monto)<1);
+        const dup=movs.some(g=>g.importKey===key)||!!aMano||!!enRes;
         rows.push({sel:!dup&&!fm&&!cub&&monto>0,card:cid,kind:"consumo",fecha:r.fecha,nombre:cleanDesc(r.desc)+(r.usd?" (U$S "+String(r.usd).replace(".",",")+")":""),monto,pagoEn,cat:fm?fm.cat:guessCat(r.desc)||"Otros",key,
-          sub:`${dmy(r.fecha)} · se paga en ${mName(pagoEn)}${r.usd?(tc?" · U$S × "+fmt(tc):" · en dólares: poné la cotización arriba"):""}${fm?" · ya está como gasto fijo "+fm.nombre:""}${cub?" · ya entró en el último resumen":""}${dup?" · ya cargado":""}`,grp:"Compras del período (todavía sin resumen)",warn:!!fm||(r.usd&&!tc)})})}
+          sub:`${dmy(r.fecha)} · se paga en ${mName(pagoEn)}${r.usd?(tc?" · U$S × "+fmt(tc):" · en dólares: poné la cotización arriba"):""}${fm?" · ya está como gasto fijo "+fm.nombre:""}${cub?" · ya entró en el último resumen":""}${aMano?" · ya lo anotaste a mano ("+(aMano.nota||aMano.cat)+" "+dmy(aMano.fecha)+")":enRes?" · ya está en el resumen":dup?" · ya cargado":""}`,grp:"Compras del período (todavía sin resumen)",warn:!!fm||(r.usd&&!tc)})})}
   });
   rows.forEach(r=>{const c=cardById(r.card);const nm=c?c.nombre:(r.card&&r.card.startsWith("new:")?(r.card.slice(4)&&!/^\d{4}$/.test(r.card.slice(4))?r.card.slice(4):"Tarjeta nueva"):"Sin tarjeta");r.grp=nm+" · "+r.grp});
   imp.rows=rows;
   const unassigned=Object.values(imp.assign).some(v=>!v);
   // reemplazos
   const cardsTouched=[...new Set(rows.map(r=>r.card).filter(Boolean))];
-  const desdeNuevo={};rows.forEach(r=>{if(!r.sel||(r.kind!=="cuotas"&&r.kind!=="resumen")||!r.card)return;if(!desdeNuevo[r.card]||r.desde<desdeNuevo[r.card])desdeNuevo[r.card]=r.desde});imp.desdeNuevo=desdeNuevo;
+  const desdeNuevo={};rows.forEach(r=>{if(!r.sel||r.fromMovs||(r.kind!=="cuotas"&&r.kind!=="resumen")||!r.card)return;if(!desdeNuevo[r.card]||r.desde<desdeNuevo[r.card])desdeNuevo[r.card]=r.desde});imp.desdeNuevo=desdeNuevo;
   const reemplaza=cfg.items.filter(it=>it.src==="import"&&(it.tipo==="cuotas"||it.tipo==="resumen")&&desdeNuevo[(it.medio||"").slice(5)]&&(it.tipo==="cuotas"?addM(it.desde,(+it.n||1)-1):it.desde)>=desdeNuevo[(it.medio||"").slice(5)]);
   const pdfCards=rows.filter(r=>r.kind==="resumen").map(r=>({card:r.card,cierre:r.src.cierre}));
   const cubiertos=movs.filter(g=>!g.info&&pdfCards.some(pc=>g.medio==="card:"+pc.card&&pc.cierre&&g.fecha<=pc.cierre));
@@ -1357,7 +1366,7 @@ async function doImport(){
       if(p.proxCierre)c.cierre=+p.proxCierre.slice(8,10);if(p.proxVence)c.vence=+p.proxVence.slice(8,10);if(!c.marca&&p.marca)c.marca=p.marca}}});
   // quitar lo reemplazado
   // lo importado antes se reemplaza solo desde el mes en que arrancan los datos nuevos; los meses anteriores no se tocan
-  const desde={};imp.rows.forEach(r=>{if(!r.sel||(r.kind!=="cuotas"&&r.kind!=="resumen"))return;const cid=realId(r.card);if(!cid)return;if(!desde[cid]||r.desde<desde[cid])desde[cid]=r.desde});
+  const desde={};imp.rows.forEach(r=>{if(!r.sel||r.fromMovs||(r.kind!=="cuotas"&&r.kind!=="resumen"))return;const cid=realId(r.card);if(!cid)return;if(!desde[cid]||r.desde<desde[cid])desde[cid]=r.desde});
   cfg.items=cfg.items.filter(it=>{if(it.src!=="import"||(it.tipo!=="cuotas"&&it.tipo!=="resumen"))return true;const D=desde[(it.medio||"").slice(5)];if(!D)return true;
     if(it.desde>=D)return false;if(it.tipo==="resumen")return true;const keep=diffM(it.desde,D);if(+it.n>keep)it.n=keep;return true});
   // agregar
@@ -1405,7 +1414,7 @@ document.addEventListener("click",async e=>{
   if(t.closest("#gearBtn")){go("mas");return}
   if(t.closest("#eyeBtn")){ui.hide=!ui.hide;try{localStorage.setItem("pf_hide",ui.hide?"1":"")}catch(_){}render();return}
   if(t.closest("#fab")){openGasto(null);return}
-  if(t.closest("[data-go-import]")){openImport();return}
+  if(t.closest("[data-go-import]")){openImport(t.closest("[data-go-import]").dataset.goImport);return}
   const ao=t.closest("[data-arr-on]");if(ao){cfg.arrastre=cfg.arrastre||{};cfg.arrastre[ao.dataset.arrOn]=true;saveCfg();render();toast(`Lo que quede de ${mName(ao.dataset.arrOn)} pasa a ${mName(addM(ao.dataset.arrOn,1))}`);return}
   const af=t.closest("[data-arr-off]");if(af){delete cfg.arrastre[af.dataset.arrOff];saveCfg();render();return}
   const an=t.closest("[data-arr-no]");if(an){cfg.arrastre=cfg.arrastre||{};if(cfg.arrastreAuto)cfg.arrastre[an.dataset.arrNo]=false;else delete cfg.arrastre[an.dataset.arrNo];saveCfg();render();return}
