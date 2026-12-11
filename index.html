@@ -949,7 +949,7 @@ function renderMas(){
   h+=`<div class="two" style="grid-template-columns:1fr auto;align-items:end;margin-top:12px"><label class="f">Nueva categoría<input id="newCatIn" placeholder="Ej: Mascotas, Educación, Viajes" maxlength="40"></label><button class="btn" id="addCat" type="button">Agregar</button></div></div>`;
   {const K=mk(todayISO());h+=`<div class="card"><h2>Empezar de cero desde ${mName(K)}</h2><div class="hint">${cfg.desde===K?"Ya está: la app arranca en "+mName(K)+".":"Borra los gastos, resúmenes y cuotas terminadas de "+mName(addM(K,-1))+" para atrás. No toca los resúmenes que ya subiste para pagar en "+mName(K)+". Quedan tus gastos fijos, deudas, tarjetas, ahorros y todo lo de "+mName(K)+" en adelante. Antes de borrar te baja una copia."}</div>${cfg.desde===K?"":`<div class="btnrow"><button class="btn danger" type="button" id="startFrom" data-k="${K}">Empezar desde ${mName(K)}</button></div>`}</div>`}
   h+=`<div class="card"><h2>Tus datos</h2><div class="hint">Descargá tus gastos o el plan mes a mes en un archivo que abre Excel.</div><div class="btnrow"><button class="btn sec" id="expCsv" type="button">Descargar gastos</button><button class="btn sec" id="expPlan" type="button">Descargar plan</button></div></div>`;
-  h+=`<div class="hint" style="text-align:center;margin:8px 0">Versión 11-dic 14:20</div>`;
+  h+=`<div class="hint" style="text-align:center;margin:8px 0">Versión 11-dic 14:35</div>`;
   h+=`<div class="card"><h2>Cuenta</h2><div class="hint" id="who"></div><div class="btnrow"><button class="btn sec" id="logoutBtn" type="button">Salir</button><button class="btn danger" id="wipeBtn" type="button">${ui.armed==="wipe"?"Tocá de nuevo: se borra todo":"Borrar todos mis datos"}</button></div><div class="hint" style="margin-top:8px">Borrar todo elimina gastos, tarjetas, plan y lo guardado de versiones anteriores. No se puede deshacer.</div></div>`;
   $("#v-mas").innerHTML=h;
   if(store&&store.email)$("#who").textContent="Entraste como "+store.email;
@@ -1275,11 +1275,11 @@ function buildImportPreview(){
     else{const k="f:"+i;if(!(k in imp.assign)){imp.assign[k]=findCard(p.cuenta,p.marca)||(p.kind==="movs"?guessCardForMovs(p):"")||(p.kind==="pdf"&&p.marca?"new:"+cardLabel(p):"");if(p.kind==="movs"&&imp.assign[k])imp.auto=(imp.auto||0)+1}}});
   imp.first=imp.first||{};
   const cardOpts=sel=>`<option value="">Elegí la tarjeta…</option>${cfg.tarjetas.map(t=>`<option value="${esc(t.id)}" ${t.id===sel?"selected":""}>${esc(t.nombre)}</option>`).join("")}${sel&&sel.startsWith("new:")?`<option value="${esc(sel)}" selected>+ Tarjeta nueva (${esc(sel.slice(4)||"sin nombre")})</option>`:""}<option value="new:">+ Tarjeta nueva…</option>`;
-  h+=`<div class="card" style="margin-top:4px;padding:12px"><h2>¿De qué tarjeta es cada archivo?</h2>`;
+  let A="",D="",S="",B="";A+=`<div class="card" style="margin-top:4px;padding:12px"><h2>¿De qué tarjeta es cada archivo?</h2>`;
   ok.forEach((p,i)=>{
-    if(p.kind==="pend")[...new Set(p.rows.map(r=>r.digits).filter(Boolean))].forEach(d=>h+=`<label class="f" style="margin-top:8px">${esc(p.name)} · terminada en ${esc(d)}<select data-assign="d:${esc(d)}">${cardOpts(imp.assign["d:"+d])}</select></label>`);
-    else h+=`<label class="f" style="margin-top:8px">${esc(p.name)}${p.kind==="pdf"&&p.marca?" · "+esc(p.marca)+(p.cuenta?" cuenta …"+esc(p.cuenta):""):""}<select data-assign="f:${i}">${cardOpts(imp.assign["f:"+i])}</select></label>`});
-  h+=`</div>`;
+    if(p.kind==="pend")[...new Set(p.rows.map(r=>r.digits).filter(Boolean))].forEach(d=>A+=`<label class="f" style="margin-top:8px">${esc(p.name)} · terminada en ${esc(d)}<select data-assign="d:${esc(d)}">${cardOpts(imp.assign["d:"+d])}</select></label>`);
+    else A+=`<label class="f" style="margin-top:8px">${esc(p.name)}${p.kind==="pdf"&&p.marca?" · "+esc(p.marca)+(p.cuenta?" cuenta …"+esc(p.cuenta):""):""}<select data-assign="f:${i}">${cardOpts(imp.assign["f:"+i])}</select></label>`});
+  A+=`</div>`;
   // construir propuestas
   const rows=[];const resol=key=>imp.assign[key]||"";
   ok.forEach((p,i)=>{
@@ -1330,21 +1330,31 @@ function buildImportPreview(){
   const cubiertos=movs.filter(g=>!g.info&&pdfCards.some(pc=>g.medio==="card:"+pc.card&&pc.cierre&&g.fecha<=pc.cierre));
   imp.reemplaza=reemplaza;imp.cubiertos=cubiertos;
   const firsts=[...new Set(ok.filter(p=>p.kind!=="pdf").flatMap(p=>p.kind==="pend"?p.rows.map(r=>resol("d:"+r.digits)):[resol("f:"+ok.indexOf(p))]).filter(Boolean))];
-  if(firsts.length){h+=`<div class="card" style="padding:12px"><h2>¿Cuándo se paga la próxima cuota?</h2><div class="hint">Para los Excel: el mes en que pagás el próximo resumen de esa tarjeta.</div>`;
-    firsts.forEach(cid=>{const c=cardById(cid);const def=imp.first[cid]||(c?pagoDeCompra(todayISO(),c):addM(mk(todayISO()),1));h+=`<label class="f" style="margin-top:8px">${esc(c?c.nombre:"Tarjeta nueva")}<select data-first="${esc(cid)}">${monthOpts(def)}</select></label>`});h+=`</div>`}
+  if(firsts.length){D+=`<div class="card" style="padding:12px"><h2>¿Cuándo se paga la próxima cuota?</h2><div class="hint">Para los Excel: el mes en que pagás el próximo resumen de esa tarjeta.</div>`;
+    firsts.forEach(cid=>{const c=cardById(cid);const def=imp.first[cid]||(c?pagoDeCompra(todayISO(),c):addM(mk(todayISO()),1));D+=`<label class="f" style="margin-top:8px">${esc(c?c.nombre:"Tarjeta nueva")}<select data-first="${esc(cid)}">${monthOpts(def)}</select></label>`});D+=`</div>`}
   if(ok.some(p=>p.kind==="movs"&&p.rows.some(r=>r.usd))){const c0=cardById(resol("f:"+ok.findIndex(p=>p.kind==="movs"&&p.rows.some(r=>r.usd))));const tcd=imp.tc||(c0&&c0.ultimo&&c0.ultimo.tc)||"";
-    h+=`<div class="card" style="padding:12px"><h2>Consumos en dólares</h2><div class="hint">Poné a cuánto te cobra el dólar la tarjeta (lo ves en el último resumen) para pasarlos a pesos.</div><label class="f" style="margin-top:8px">Dólar tarjeta<input id="impTc" class="num" inputmode="decimal" value="${esc(String(tcd).replace(".",","))}" placeholder="Ej: 1530"></label></div>`}
-  {const dv=ok.reduce((s,p)=>s+(p.devol||0),0);if(dv)h+=`<div class="hint" style="margin:6px 2px">${dv} devolución${dv>1?"es":""} encontrada${dv>1?"s":""}: anulé la compra igual para no contarla.</div>`}
+    D+=`<div class="card" style="padding:12px"><h2>Consumos en dólares</h2><div class="hint">Poné a cuánto te cobra el dólar la tarjeta (lo ves en el último resumen) para pasarlos a pesos.</div><label class="f" style="margin-top:8px">Dólar tarjeta<input id="impTc" class="num" inputmode="decimal" value="${esc(String(tcd).replace(".",","))}" placeholder="Ej: 1530"></label></div>`}
+  {const dv=ok.reduce((s,p)=>s+(p.devol||0),0);if(dv)S+=`<div class="hint" style="margin:6px 2px">${dv} devolución${dv>1?"es":""} encontrada${dv>1?"s":""}: anulé la compra igual para no contarla.</div>`}
   const sumSel=rows.filter(r=>r.sel&&r.kind!=="historial");
-  {const porC={};rows.forEach(r=>{const nm=(cardById(r.card)||{nombre:r.card&&r.card.startsWith("new:")?r.card.slice(4)||"Tarjeta nueva":"Sin tarjeta"}).nombre;const o=(porC[nm]=porC[nm]||{comp:0,cmp:0,cuo:0,cuoT:0,no:0});if(!r.sel){o.no++;return}if(r.kind==="consumo"){o.comp++;o.cmp+=r.monto}else if(r.kind==="cuotas"){o.cuo++;o.cuoT+=r.monto*r.n}});
-    h+=`<div class="card" style="padding:12px"><h2>Qué se va a cargar</h2>`+Object.entries(porC).map(([nm,o])=>`<div class="r"><span></span><div class="t"><div><b>${esc(nm)}</b></div><div class="s">${[o.comp?o.comp+" compra"+(o.comp>1?"s":"")+" ("+fmt(o.cmp)+")":"",o.cuo?o.cuo+" cuota"+(o.cuo>1?"s":"")+" en curso ("+fmt(o.cuoT)+" en total)":"",o.no?o.no+" sin tildar (ya cargadas, gastos fijos o repetidas)":""].filter(Boolean).join(" · ")||"nada nuevo"}</div></div></div>`).join("")+`<div class="hint">Abajo está el detalle: destildá lo que no quieras cargar.</div></div>`}
-  h+=`<div class="sumbox" style="margin-top:4px"><div>Para cargar<b>${sumSel.length} ítems</b></div><div>Historial<b>${rows.filter(r=>r.sel&&r.kind==="historial").length} consumos</b></div>${reemplaza.length?`<div>Reemplaza<b>${reemplaza.length} anteriores</b></div>`:""}${cubiertos.length?`<div>Ya incluidos<b>${cubiertos.length} gastos</b></div>`:""}</div>`;
-  if(cubiertos.length)h+=`<div class="hint">${cubiertos.length} gasto${cubiertos.length>1?"s":""} con tarjeta que cargaste a mano ya ${cubiertos.length>1?"están":"está"} dentro de este resumen: ${cubiertos.length>1?"quedan":"queda"} como historial para no contarlos dos veces.</div>`;
-  h+=`<div class="prev">`;let g="";
-  rows.forEach((r,i)=>{if(r.grp!==g){g=r.grp;h+=`<div class="grp"><span>${esc(g)}</span><span class="num">${fmt(rows.filter(x=>x.grp===g&&x.sel).reduce((s,x)=>s+(x.kind==="cuotas"?x.monto*x.n:x.monto),0))}</span></div>`}
-    h+=`<label class="r" style="cursor:pointer"><input type="checkbox" data-improw="${i}" ${r.sel?"checked":""}><div class="t"><div>${esc(r.nombre)}${r.warn?'<span class="tag w">revisar</span>':""}</div><div class="s">${esc(r.sub||"")}</div></div><span class="num">${fmt(r.monto)}</span></label>`});
-  h+=`</div><div class="hint">Los consumos del resumen se guardan como historial (para ver en qué gastaste): no se suman de nuevo porque ya están dentro del total a pagar.</div>`;
-  h+=`<div class="btnrow" style="justify-content:space-between"><button type="button" class="btn sec" id="impMore">Agregar otro archivo</button><div style="display:flex;gap:8px"><button type="button" class="btn sec" data-close>Cancelar</button><button type="button" class="btn" id="impGo" ${unassigned?"disabled":""}>${unassigned?"Elegí las tarjetas":"Importar"}</button></div></div>`;
+  {
+    const why=r=>/a mano/.test(r.sub||"")?"ya anotado a mano":/ya está en el resumen|ya entró|ya viene en el resumen|ya está en tus cuotas/.test(r.sub||"")?"ya está en el resumen o en tus cuotas":/gasto fijo/.test(r.sub||"")?"es un gasto fijo que ya tenés":/ya cargado|ya importado/.test(r.sub||"")?"ya lo habías subido":/dólares/.test(r.sub||"")?"en dólares, falta la cotización (ponela en el detalle)":"otro motivo";
+    const by={};rows.forEach(r=>{const nm=(cardById(r.card)||{nombre:r.card&&r.card.startsWith("new:")?r.card.slice(4)||"Tarjeta nueva":"Sin tarjeta"}).nombre;const o=(by[nm]=by[nm]||{res:0,resM:"",comp:0,cmp:0,meses:new Set(),cuo:0,no:{}});
+      if(r.kind==="historial")return;if(!r.sel){const w=why(r);o.no[w]=(o.no[w]||0)+1;return}
+      if(r.kind==="resumen"){o.res+=r.monto;o.resM=r.desde}else if(r.kind==="consumo"){o.comp++;o.cmp+=r.monto;o.meses.add(r.pagoEn)}else if(r.kind==="cuotas")o.cuo++});
+    S+=`<div class="card" style="padding:14px;border:2px solid var(--accent)"><h2>${imp.mode==="movs"?"Listo para cargar":"Esto se carga"}</h2>`+Object.entries(by).map(([nm,o])=>{const L=[];
+      if(o.res)L.push(`Resumen de ${mName(o.resM)}: <b>${fmt(o.res)}</b>`);
+      if(o.comp)L.push(`<b>${o.comp} compra${o.comp>1?"s":""} nueva${o.comp>1?"s":""}</b> por <b>${fmt(o.cmp)}</b>, se suman a ${[...o.meses].sort().map(mName).join(" y ")}`);
+      if(o.cuo)L.push(`${o.cuo} cuota${o.cuo>1?"s":""} que vienen`);
+      const nos=Object.entries(o.no);if(nos.length)L.push(`<span style="color:var(--muted)">No cargo (ya estaban): ${nos.map(([w,n])=>n+" "+w).join(" · ")}.</span>`);
+      return `<div style="margin-top:10px"><div style="font-weight:800">${esc(nm)}</div><div class="hint" style="margin-top:2px;line-height:1.5">${L.join("<br>")||"Nada nuevo para cargar."}</div></div>`}).join("")+`</div>`;}
+  D+=`<div class="sumbox" style="margin-top:4px"><div>Para cargar<b>${sumSel.length} ítems</b></div><div>Historial<b>${rows.filter(r=>r.sel&&r.kind==="historial").length} consumos</b></div>${reemplaza.length?`<div>Reemplaza<b>${reemplaza.length} anteriores</b></div>`:""}${cubiertos.length?`<div>Ya incluidos<b>${cubiertos.length} gastos</b></div>`:""}</div>`;
+  if(cubiertos.length)D+=`<div class="hint">${cubiertos.length} gasto${cubiertos.length>1?"s":""} con tarjeta que cargaste a mano ya ${cubiertos.length>1?"están":"está"} dentro de este resumen: ${cubiertos.length>1?"quedan":"queda"} como historial para no contarlos dos veces.</div>`;
+  D+=`<div class="prev">`;let g="";
+  rows.forEach((r,i)=>{if(r.grp!==g){g=r.grp;D+=`<div class="grp"><span>${esc(g)}</span><span class="num">${fmt(rows.filter(x=>x.grp===g&&x.sel).reduce((s,x)=>s+(x.kind==="cuotas"?x.monto*x.n:x.monto),0))}</span></div>`}
+    D+=`<label class="r" style="cursor:pointer"><input type="checkbox" data-improw="${i}" ${r.sel?"checked":""}><div class="t"><div>${esc(r.nombre)}${r.warn?'<span class="tag w">revisar</span>':""}</div><div class="s">${esc(r.sub||"")}</div></div><span class="num">${fmt(r.monto)}</span></label>`});
+  D+=`</div><div class="hint">Los consumos del resumen se guardan como historial (para ver en qué gastaste): no se suman de nuevo porque ya están dentro del total a pagar.</div>`;
+  B+=`<div class="btnrow" style="justify-content:space-between"><button type="button" class="btn sec" id="impMore">Agregar otro archivo</button><div style="display:flex;gap:8px"><button type="button" class="btn sec" data-close>Cancelar</button><button type="button" class="btn" id="impGo" ${unassigned?"disabled":""}>${unassigned?"Elegí las tarjetas arriba":"Cargar"}</button></div></div>`;
+  h+=(unassigned?A:"")+S+B+`<details class="card" style="margin-top:12px" ${imp.detOpen?"open":""} id="impDet"><summary>Ver el detalle o cambiar algo</summary>`+(unassigned?"":A)+D+`</details>`;
   $("#impBody").innerHTML=h;
 }
 async function doImport(){
@@ -1466,6 +1476,7 @@ function ensureCard(sel){if(!sel||sel.tagName!=="SELECT"||!sel.value.startsWith(
   let c=cfg.tarjetas.find(t=>familia(t)===familia({nombre:n}));if(!c){c={id:uid_(),nombre:n,marca:n,cierre:20,vence:10,digitos:[],personas:[]};if(esCredito(c))c.tipo="credito";cfg.tarjetas.push(c);saveCfg()}
   const o=sel.selectedOptions[0];o.value="card:"+c.id;sel.value="card:"+c.id;toast(`${n} creada. Revisá ${esCredito(c)?"el día de vencimiento":"su cierre y vencimiento"} en Tarjetas.`)}
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="g_newcatIn"){e.preventDefault();$("#g_newcatOk").click();return}if(e.key==="Enter"&&e.target.id==="newCatIn"){e.preventDefault();$("#addCat").click();return}if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-debt-bar],[data-proj-bar]")){e.preventDefault();e.target.click()}});
+document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="impDet"&&imp)imp.detOpen=e.target.open},true);
 document.addEventListener("change",e=>{const t=e.target;ensureCard(t);
   if(t.id==="c_marca"){const n=$("#c_nombre");if(!n.value.trim()||MARCAS.includes(n.value.trim()))n.value=t.value==="Otra"?"":t.value;$("#c_tipoHint").textContent=esCredito({nombre:t.value})?"Go Cuotas y Mercado Crédito no tienen cierre: cada compra empieza a pagarse el mes siguiente, el día de vencimiento.":"";return}
   if(t.id==="arrAuto"){cfg.arrastreAuto=t.checked;if(t.checked&&!cfg.inicio)cfg.inicio=mk(todayISO());saveCfg();render();toast(t.checked?"Desde ahora, lo que sobre o falte pasa solo al mes siguiente":"Ya no se pasa solo");return}
